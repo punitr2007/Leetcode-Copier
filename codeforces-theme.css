@@ -1,0 +1,627 @@
+/* ── Codeforces Modern Dark Theme (LeetCode & Codeforces Copier) ──────── */
+/* Scoped strictly to html[data-cf-theme="dark"] so users can toggle off.  */
+
+:root {
+  --cf-bg-canvas: #0b0e14;
+  --cf-bg-surface: #111620;
+  --cf-bg-elevated: #171d2b;
+  --cf-bg-hover: #1e2638;
+  --cf-bg-code: #0d111a;
+  --cf-bg-input: #0e131d;
+  --cf-border: rgba(148, 163, 184, 0.14);
+  --cf-border-strong: rgba(148, 163, 184, 0.28);
+  --cf-text-primary: #e6edf3;
+  --cf-text-secondary: #9aa4b2;
+  --cf-text-muted: #6e7681;
+  --cf-accent-blue: #38bdf8;
+  --cf-accent-blue-hover: #7dd3fc;
+  --cf-accent-amber: #ffa116;
+  --cf-accent-green: #34d399;
+  --cf-accent-red: #f87171;
+  --cf-accent-purple: #c084fc;
+  --cf-radius-lg: 12px;
+  --cf-radius-md: 8px;
+  --cf-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --cf-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Global Canvas & Typography ───────────────────────────────────────── */
+html[data-cf-theme="dark"],
+html[data-cf-theme="dark"] body {
+  background-color: var(--cf-bg-canvas) !important;
+  background-image: none !important;
+  color: var(--cf-text-primary) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-cf-theme="dark"] a {
+  color: var(--cf-accent-blue) !important;
+  transition: color 0.15s ease;
+}
+
+html[data-cf-theme="dark"] a:hover {
+  color: var(--cf-accent-blue-hover) !important;
+}
+
+/* Keep scrollbars sleek */
+html[data-cf-theme="dark"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html[data-cf-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--cf-bg-canvas);
+}
+html[data-cf-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  border: 2px solid var(--cf-bg-canvas);
+}
+html[data-cf-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+/* ── Header & Top Navigation ──────────────────────────────────────────── */
+html[data-cf-theme="dark"] #header {
+  background: transparent !important;
+  margin-bottom: 12px !important;
+}
+
+/* Invert ONLY the Codeforces / sponsor logos safely without turning transparent PNGs into solid white blocks */
+html[data-cf-theme="dark"] #header > div:first-child img,
+html[data-cf-theme="dark"] #header img[title="Codeforces"],
+html[data-cf-theme="dark"] #header img[alt="Codeforces"],
+html[data-cf-theme="dark"] #header img[src*="codeforces"] {
+  filter: invert(0.93) hue-rotate(180deg) contrast(1.08) !important;
+  mix-blend-mode: lighten !important;
+  border-radius: 6px !important;
+}
+
+html[data-cf-theme="dark"] #header .lang-chooser img,
+html[data-cf-theme="dark"] #header .avatar img {
+  filter: none !important;
+  mix-blend-mode: normal !important;
+}
+
+html[data-cf-theme="dark"] #header .search,
+html[data-cf-theme="dark"] #header input.search {
+  background-color: var(--cf-bg-input) !important;
+  background-image: none !important;
+  color: var(--cf-text-primary) !important;
+  border: 1px solid var(--cf-border-strong) !important;
+  border-radius: 8px !important;
+  padding: 5px 10px 5px 28px !important;
+}
+
+html[data-cf-theme="dark"] .menu-box {
+  background: var(--cf-bg-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--cf-border) !important;
+  border-radius: var(--cf-radius-lg) !important;
+  box-shadow: var(--cf-shadow-sm) !important;
+  padding: 6px 12px !important;
+}
+
+html[data-cf-theme="dark"] .menu-box .menu-list li,
+html[data-cf-theme="dark"] .main-menu-list li {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+html[data-cf-theme="dark"] .main-menu-list li a {
+  color: var(--cf-text-secondary) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  padding: 6px 10px !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+html[data-cf-theme="dark"] .main-menu-list li a:hover,
+html[data-cf-theme="dark"] .main-menu-list li.current a {
+  color: var(--cf-text-primary) !important;
+  background: var(--cf-bg-elevated) !important;
+}
+
+html[data-cf-theme="dark"] .main-menu-list li.current a {
+  box-shadow: inset 0 -2px 0 var(--cf-accent-amber) !important;
+}
+
+html[data-cf-theme="dark"] .roundbox-lt,
+html[data-cf-theme="dark"] .roundbox-rt,
+html[data-cf-theme="dark"] .roundbox-lb,
+html[data-cf-theme="dark"] .roundbox-rb,
+html[data-cf-theme="dark"] .lt,
+html[data-cf-theme="dark"] .rt,
+html[data-cf-theme="dark"] .lb,
+html[data-cf-theme="dark"] .rb,
+html[data-cf-theme="dark"] .ilt,
+html[data-cf-theme="dark"] .irt,
+html[data-cf-theme="dark"] .backLava {
+  display: none !important;
+}
+
+/* ── Second Level Navigation Tabs ─────────────────────────────────────── */
+html[data-cf-theme="dark"] .second-level-menu {
+  border-bottom: 1px solid var(--cf-border) !important;
+  margin-bottom: 14px !important;
+  background: transparent !important;
+}
+
+html[data-cf-theme="dark"] .second-level-menu-list,
+html[data-cf-theme="dark"] .second-level-menu-list li,
+html[data-cf-theme="dark"] .second-level-menu-list li.current,
+html[data-cf-theme="dark"] .second-level-menu-list li .left,
+html[data-cf-theme="dark"] .second-level-menu-list li .right {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html[data-cf-theme="dark"] .second-level-menu-list li a {
+  color: var(--cf-text-secondary) !important;
+  background: transparent !important;
+  background-image: none !important;
+  border-radius: 6px 6px 0 0 !important;
+  padding: 6px 12px !important;
+  text-decoration: none !important;
+}
+
+html[data-cf-theme="dark"] .second-level-menu-list li a:hover {
+  color: var(--cf-text-primary) !important;
+  background: var(--cf-bg-elevated) !important;
+}
+
+html[data-cf-theme="dark"] .second-level-menu-list li.current {
+  background: var(--cf-bg-elevated) !important;
+  border: 1px solid var(--cf-border) !important;
+  border-bottom: 2px solid var(--cf-accent-amber) !important;
+  border-radius: 6px 6px 0 0 !important;
+}
+
+html[data-cf-theme="dark"] .second-level-menu-list li.current a {
+  color: var(--cf-text-primary) !important;
+  font-weight: 600 !important;
+}
+
+/* ── Cards, Sideboxes & Containers ────────────────────────────────────── */
+html[data-cf-theme="dark"] .roundbox,
+html[data-cf-theme="dark"] .sidebox,
+html[data-cf-theme="dark"] .datatable,
+html[data-cf-theme="dark"] .topic,
+html[data-cf-theme="dark"] .enterPage > .borderTopRound,
+html[data-cf-theme="dark"] .comment-table {
+  background: var(--cf-bg-surface) !important;
+  border: 1px solid var(--cf-border) !important;
+  border-radius: var(--cf-radius-lg) !important;
+  box-shadow: var(--cf-shadow-sm) !important;
+  color: var(--cf-text-primary) !important;
+}
+
+html[data-cf-theme="dark"] .roundbox .caption,
+html[data-cf-theme="dark"] .sidebox .caption,
+html[data-cf-theme="dark"] .titled {
+  color: var(--cf-text-primary) !important;
+  border-bottom: 1px solid var(--cf-border) !important;
+  background: transparent !important;
+}
+
+html[data-cf-theme="dark"] .roundbox .rtable td,
+html[data-cf-theme="dark"] .roundbox .rtable th {
+  background: transparent !important;
+  border-color: var(--cf-border) !important;
+  color: var(--cf-text-primary) !important;
+}
+
+html[data-cf-theme="dark"] .bottom-links {
+  background: var(--cf-bg-elevated) !important;
+  border-top: 1px solid var(--cf-border) !important;
+  border-radius: 0 0 var(--cf-radius-lg) var(--cf-radius-lg) !important;
+}
+
+html[data-cf-theme="dark"] .tag-box {
+  background: rgba(56, 189, 248, 0.12) !important;
+  color: var(--cf-accent-blue) !important;
+  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+
+/* ── Problem Statement Typography ─────────────────────────────────────── */
+html[data-cf-theme="dark"] .problem-statement {
+  background: var(--cf-bg-surface) !important;
+  border: 1px solid var(--cf-border) !important;
+  border-radius: var(--cf-radius-lg) !important;
+  padding: 24px 28px !important;
+  box-shadow: var(--cf-shadow-md) !important;
+  color: var(--cf-text-primary) !important;
+  font-size: 15px !important;
+  line-height: 1.72 !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .header {
+  border-bottom: 1px solid var(--cf-border) !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 20px !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .header .title {
+  color: var(--cf-text-primary) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  margin-bottom: 10px !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .header .time-limit,
+html[data-cf-theme="dark"] .problem-statement .header .memory-limit,
+html[data-cf-theme="dark"] .problem-statement .header .input-file,
+html[data-cf-theme="dark"] .problem-statement .header .output-file {
+  display: inline-block !important;
+  background: var(--cf-bg-elevated) !important;
+  border: 1px solid var(--cf-border) !important;
+  border-radius: 8px !important;
+  padding: 4px 12px !important;
+  margin: 3px 6px 3px 0 !important;
+  font-size: 12.5px !important;
+  color: var(--cf-text-secondary) !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .property-title {
+  color: var(--cf-accent-amber) !important;
+  font-weight: 600 !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .section-title {
+  color: var(--cf-text-primary) !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  margin: 22px 0 10px !important;
+  padding-bottom: 4px !important;
+  border-bottom: 1px solid var(--cf-border) !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement p {
+  margin-bottom: 12px !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .tex-font-style-tt,
+html[data-cf-theme="dark"] .problem-statement code,
+html[data-cf-theme="dark"] .ttypography code {
+  background: var(--cf-bg-code) !important;
+  border: 1px solid var(--cf-border) !important;
+  border-radius: 4px !important;
+  padding: 1px 5px !important;
+  color: #f8fafc !important;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace !important;
+  font-size: 0.92em !important;
+}
+
+/* Sample Tests */
+html[data-cf-theme="dark"] .problem-statement .sample-test {
+  border: 1px solid var(--cf-border) !important;
+  border-radius: var(--cf-radius-md) !important;
+  overflow: hidden !important;
+  margin: 14px 0 !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .sample-test .input,
+html[data-cf-theme="dark"] .problem-statement .sample-test .output {
+  border: none !important;
+  background: var(--cf-bg-code) !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .sample-test .output {
+  border-top: 1px solid var(--cf-border) !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .sample-test .title {
+  background: var(--cf-bg-elevated) !important;
+  color: var(--cf-text-secondary) !important;
+  border-bottom: 1px solid var(--cf-border) !important;
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .sample-test pre {
+  background: var(--cf-bg-code) !important;
+  color: var(--cf-text-primary) !important;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  padding: 12px 14px !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .input-output-copier {
+  background: var(--cf-bg-surface) !important;
+  color: var(--cf-text-primary) !important;
+  border: 1px solid var(--cf-border-strong) !important;
+  border-radius: 5px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .input-output-copier:hover {
+  background: var(--cf-accent-amber) !important;
+  color: #111827 !important;
+  border-color: var(--cf-accent-amber) !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .test-example-line-even {
+  background: rgba(148, 163, 184, 0.08) !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .test-example-line-odd {
+  background: transparent !important;
+}
+
+/* MathJax readability */
+html[data-cf-theme="dark"] .MathJax,
+html[data-cf-theme="dark"] .mjx-chtml,
+html[data-cf-theme="dark"] .tex-span {
+  color: #f1f5f9 !important;
+}
+
+html[data-cf-theme="dark"] .problem-statement .tex-formula {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+/* ── Tables (Problemset, Standings, Status, Submissions) ──────────────── */
+html[data-cf-theme="dark"] .datatable table,
+html[data-cf-theme="dark"] .problems,
+html[data-cf-theme="dark"] .status-frame-datatable,
+html[data-cf-theme="dark"] .standings {
+  background: var(--cf-bg-surface) !important;
+  color: var(--cf-text-primary) !important;
+  border-collapse: collapse !important;
+}
+
+html[data-cf-theme="dark"] .datatable th,
+html[data-cf-theme="dark"] .problems th,
+html[data-cf-theme="dark"] .status-frame-datatable th,
+html[data-cf-theme="dark"] .standings th {
+  background: var(--cf-bg-elevated) !important;
+  color: var(--cf-text-secondary) !important;
+  border-color: var(--cf-border) !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+  padding: 10px 8px !important;
+}
+
+html[data-cf-theme="dark"] .datatable td,
+html[data-cf-theme="dark"] .problems td,
+html[data-cf-theme="dark"] .status-frame-datatable td,
+html[data-cf-theme="dark"] .standings td {
+  background: transparent !important;
+  border-color: var(--cf-border) !important;
+  color: var(--cf-text-primary) !important;
+  padding: 8px !important;
+}
+
+html[data-cf-theme="dark"] .datatable tr.dark td,
+html[data-cf-theme="dark"] .problems tr.dark td,
+html[data-cf-theme="dark"] .status-frame-datatable tr.dark td,
+html[data-cf-theme="dark"] .standings tr.dark td {
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+html[data-cf-theme="dark"] .datatable tbody tr:hover td,
+html[data-cf-theme="dark"] .problems tbody tr:hover td,
+html[data-cf-theme="dark"] .status-frame-datatable tbody tr:hover td,
+html[data-cf-theme="dark"] .standings tbody tr:hover td {
+  background: var(--cf-bg-hover) !important;
+}
+
+html[data-cf-theme="dark"] tr.accepted-problem td,
+html[data-cf-theme="dark"] td.accepted-problem {
+  background: rgba(52, 211, 153, 0.12) !important;
+}
+
+html[data-cf-theme="dark"] tr.rejected-problem td,
+html[data-cf-theme="dark"] td.rejected-problem {
+  background: rgba(248, 113, 113, 0.12) !important;
+}
+
+html[data-cf-theme="dark"] .datatable > div:first-child {
+  background: var(--cf-bg-elevated) !important;
+  color: var(--cf-text-primary) !important;
+  border-radius: var(--cf-radius-lg) var(--cf-radius-lg) 0 0 !important;
+  border-bottom: 1px solid var(--cf-border) !important;
+}
+
+/* ── Verdicts & Badges ────────────────────────────────────────────────── */
+html[data-cf-theme="dark"] .verdict-accepted {
+  color: var(--cf-accent-green) !important;
+  font-weight: 600 !important;
+}
+
+html[data-cf-theme="dark"] .verdict-rejected,
+html[data-cf-theme="dark"] .verdict-failed {
+  color: var(--cf-accent-red) !important;
+  font-weight: 600 !important;
+}
+
+html[data-cf-theme="dark"] .verdict-waiting {
+  color: var(--cf-accent-amber) !important;
+}
+
+/* ── Rating Colors (legible on dark surfaces) ─────────────────────────── */
+html[data-cf-theme="dark"] .user-gray { color: #9ca3af !important; }
+html[data-cf-theme="dark"] .user-green { color: #4ade80 !important; }
+html[data-cf-theme="dark"] .user-cyan { color: #22d3ee !important; }
+html[data-cf-theme="dark"] .user-blue { color: #60a5fa !important; }
+html[data-cf-theme="dark"] .user-violet { color: #c084fc !important; }
+html[data-cf-theme="dark"] .user-orange { color: #fb923c !important; }
+html[data-cf-theme="dark"] .user-red { color: #f87171 !important; }
+html[data-cf-theme="dark"] .user-legendary { color: #f87171 !important; }
+html[data-cf-theme="dark"] .user-legendary::first-letter { color: #ffffff !important; }
+html[data-cf-theme="dark"] .user-admin { color: #f8fafc !important; }
+
+/* ── Forms, Inputs & Buttons ──────────────────────────────────────────── */
+html[data-cf-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"]),
+html[data-cf-theme="dark"] select,
+html[data-cf-theme="dark"] textarea {
+  background-color: var(--cf-bg-input) !important;
+  background-image: none !important;
+  color: var(--cf-text-primary) !important;
+  border: 1px solid var(--cf-border-strong) !important;
+  border-radius: 6px !important;
+  padding: 5px 9px !important;
+  color-scheme: dark;
+}
+
+html[data-cf-theme="dark"] .problems img[src*="arrow"],
+html[data-cf-theme="dark"] a.non-decorated img {
+  filter: invert(0.88) hue-rotate(180deg);
+}
+
+html[data-cf-theme="dark"] .problems .notice,
+html[data-cf-theme="dark"] .problems a.notice {
+  background: rgba(148, 163, 184, 0.1) !important;
+  color: var(--cf-text-secondary) !important;
+  border: 1px solid var(--cf-border) !important;
+  border-radius: 999px !important;
+  padding: 1px 8px !important;
+  font-size: 11px !important;
+  display: inline-block !important;
+  margin: 1px 2px !important;
+}
+
+html[data-cf-theme="dark"] .problems a.notice:hover {
+  background: rgba(56, 189, 248, 0.14) !important;
+  color: var(--cf-accent-blue) !important;
+}
+
+html[data-cf-theme="dark"] input:focus,
+html[data-cf-theme="dark"] select:focus,
+html[data-cf-theme="dark"] textarea:focus {
+  outline: none !important;
+  border-color: var(--cf-accent-blue) !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important;
+}
+
+html[data-cf-theme="dark"] input[type="submit"],
+html[data-cf-theme="dark"] input[type="button"],
+html[data-cf-theme="dark"] .button {
+  background: var(--cf-bg-elevated) !important;
+  color: var(--cf-text-primary) !important;
+  border: 1px solid var(--cf-border-strong) !important;
+  border-radius: 6px !important;
+  padding: 5px 14px !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, border-color 0.15s ease !important;
+}
+
+html[data-cf-theme="dark"] input[type="submit"]:hover,
+html[data-cf-theme="dark"] input[type="button"]:hover,
+html[data-cf-theme="dark"] .button:hover {
+  background: var(--cf-bg-hover) !important;
+  border-color: var(--cf-accent-amber) !important;
+}
+
+html[data-cf-theme="dark"] #sidebarSubmitButton {
+  background: var(--cf-accent-amber) !important;
+  color: #111827 !important;
+  border-color: var(--cf-accent-amber) !important;
+  font-weight: 600 !important;
+}
+
+/* ── Alerts, Notices & Pagination ─────────────────────────────────────── */
+html[data-cf-theme="dark"] .alert,
+html[data-cf-theme="dark"] .notice {
+  background: var(--cf-bg-elevated) !important;
+  border: 1px solid var(--cf-border-strong) !important;
+  border-radius: var(--cf-radius-md) !important;
+  color: var(--cf-text-secondary) !important;
+}
+
+html[data-cf-theme="dark"] .pagination .page-index {
+  background: var(--cf-bg-surface) !important;
+  border: 1px solid var(--cf-border) !important;
+  border-radius: 6px !important;
+  color: var(--cf-text-secondary) !important;
+}
+
+html[data-cf-theme="dark"] .pagination .page-index.active {
+  background: var(--cf-accent-amber) !important;
+  border-color: var(--cf-accent-amber) !important;
+  color: #111827 !important;
+  font-weight: 600 !important;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+html[data-cf-theme="dark"] #footer {
+  border-top: 1px solid var(--cf-border) !important;
+  color: var(--cf-text-muted) !important;
+  margin-top: 32px !important;
+}
+
+/* ── Subtle Floating Dark Mode Pill (non-problem CF pages) ────────────── */
+#cf-theme-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99990;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(17, 22, 32, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #e6edf3;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+#cf-theme-fab:hover {
+  transform: translateY(-2px);
+  border-color: #ffa116;
+}
+
+html:not([data-cf-theme="dark"]) #cf-theme-fab {
+  background: rgba(255, 255, 255, 0.95);
+  color: #111827;
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+/* ── Quick Code Paste Modal (for Complexity Analysis on Codeforces) ───── */
+.lc-paste-textarea {
+  width: 100%;
+  min-height: 210px;
+  resize: vertical;
+  background: var(--lc-bg-input);
+  color: var(--lc-text-main);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--lc-radius-md);
+  padding: 10px 12px;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.lc-paste-textarea:focus {
+  border-color: var(--lc-primary-color);
+  box-shadow: 0 0 0 2px rgba(255, 161, 22, 0.2);
+}

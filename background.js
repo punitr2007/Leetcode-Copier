@@ -337,6 +337,164 @@ ${cleanCode}
     }
   }
 
+  // ── Judge0 CE Runner (Codeforces IDE, Zero Telemetry) ──────────────
+  const JUDGE0_EXTRA_CE_URL = 'https://extra-ce.judge0.com/';
+  const JUDGE0_CE_URL = 'https://ce.judge0.com/';
+  const CE_HOST_LANGUAGES = new Set(['javascript', 'kotlin', 'go', 'rust', 'ruby']);
+  const JUDGE0_LANG_IDS = {
+    java: 4,
+    javascript: 63,
+    cpp: 2,
+    c: 1,
+    python3: 25,
+    python: 25,
+    pypy: 28,
+    kotlin: 78,
+    go: 106,
+    rust: 73,
+    ruby: 72,
+    csharp: 51,
+  };
+  const JUDGE0_COMPILER_OPTS = {
+    cpp: '-std=gnu++17 -D ONLINE_JUDGE',
+  };
+
+  function encodeBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str || '');
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+
+  function decodeBase64Utf8(b64) {
+    if (!b64) return '';
+    try {
+      const cleaned = b64.replace(/\s+/g, '');
+      const binary = atob(cleaned);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function handleRunJudge0(payload) {
+    const { code, language, cases, timeLimit } = payload || {};
+    if (!code || !code.trim()) {
+      return { success: false, error: 'Please write some code first.' };
+    }
+    if (!Array.isArray(cases) || cases.length === 0) {
+      return { success: false, error: 'No test cases to run.' };
+    }
+
+    const langKey = (language || 'cpp').toLowerCase();
+    const langId = JUDGE0_LANG_IDS[langKey] || 2;
+    const useRegularCe = CE_HOST_LANGUAGES.has(langKey) || langKey === 'c' || langKey === 'csharp';
+    const baseUrl = useRegularCe ? JUDGE0_CE_URL : JUDGE0_EXTRA_CE_URL;
+    const cpuLimit = Math.min(Math.max(Number(timeLimit) || 2, 1), 10);
+
+    const submissions = cases.slice(0, 5).map((tc) => ({
+      language_id: langId,
+      source_code: encodeBase64Utf8(code),
+      stdin: encodeBase64Utf8(tc.input || ''),
+      cpu_time_limit: cpuLimit,
+      compiler_options: JUDGE0_COMPILER_OPTS[langKey] || null,
+    }));
+
+    const isBatch = submissions.length > 1;
+    try {
+      const submitRes = await fetch(`${baseUrl}submissions${isBatch ? '/batch' : ''}?base64_encoded=true`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isBatch ? { submissions } : submissions[0]),
+      });
+
+      if (submitRes.status === 429) {
+        return { success: false, error: 'Judge0 rate limit reached. Please wait a moment and try again.' };
+      }
+      if (!submitRes.ok) {
+        const text = await submitRes.text().catch(() => '');
+        return { success: false, error: `Runner rejected request (HTTP ${submitRes.status}): ${text.slice(0, 200)}` };
+      }
+
+      const submitJson = await submitRes.json();
+      const tokens = isBatch
+        ? (Array.isArray(submitJson) ? submitJson.map((s) => s.token) : [])
+        : [submitJson.token];
+
+      if (!tokens.length || !tokens[0]) {
+        return { success: false, error: 'Runner did not return a submission token.' };
+      }
+
+      const pollEndpoint = isBatch
+        ? `submissions/batch?base64_encoded=true&tokens=${tokens.join(',')}&fields=stdout,stderr,status,compile_output,status_id,time,memory`
+        : `submissions/${tokens[0]}?base64_encoded=true&fields=stdout,stderr,status,compile_output,status_id,time,memory`;
+
+      let resultList = [];
+      for (let attempt = 0; attempt < 5; attempt++) {
+        await new Promise((r) => setTimeout(r, attempt === 0 ? Math.min(3500, submissions.length * 1600) : 2200));
+        const pollRes = await fetch(`${baseUrl}${pollEndpoint}`);
+        if (!pollRes.ok) continue;
+        const pollJson = await pollRes.json();
+        resultList = isBatch ? (pollJson.submissions || []) : [pollJson];
+        const stillRunning = resultList.some((r) => (r?.status_id ?? r?.status?.id ?? 3) <= 2);
+        if (!stillRunning) break;
+      }
+
+      const formatted = resultList.map((r, idx) => {
+        const statusId = r?.status_id ?? r?.status?.id ?? 0;
+        const statusDesc = r?.status?.description || 'Completed';
+        const stdout = decodeBase64Utf8(r?.stdout);
+        const stderr = decodeBase64Utf8(r?.stderr);
+        const compileOut = decodeBase64Utf8(r?.compile_output);
+        const expected = (cases[idx]?.expected || '').trim();
+        const actualTrimmed = (stdout || '').trim();
+
+        let verdict = statusDesc;
+        let passed = false;
+        if (statusId === 3) {
+          if (expected !== '') {
+            passed = actualTrimmed === expected;
+            verdict = passed ? 'Accepted' : 'Wrong Answer';
+          } else {
+            passed = true;
+            verdict = 'Executed';
+          }
+        } else if (statusId === 4) {
+          verdict = 'Wrong Answer';
+        } else if (statusId === 5) {
+          verdict = 'Time Limit Exceeded';
+        } else if (statusId === 6) {
+          verdict = 'Compilation Error';
+        } else if (statusId <= 2) {
+          verdict = 'Queued / Timed Out';
+        } else if (statusId >= 7) {
+          verdict = `Runtime Error (${statusDesc})`;
+        }
+
+        return {
+          verdict,
+          passed,
+          statusId,
+          stdout: stdout || '',
+          stderr: stderr || '',
+          compileOutput: compileOut || '',
+          time: r?.time ? `${r.time}s` : '0s',
+          memory: r?.memory ? `${(r.memory / 1024).toFixed(1)} MB` : '0 MB',
+        };
+      });
+
+      return { success: true, results: formatted };
+    } catch (err) {
+      return { success: false, error: `Runner connection failed: ${err.message}` };
+    }
+  }
+
   // ── Universal Promise-based Message Listener ────────────────────────
   browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const { action, payload, requestId, baseUrl } = message || {};
@@ -347,6 +505,10 @@ ${cleanCode}
 
     if (action === 'analyzeComplexity') {
       return handleAnalyzeComplexity(payload, requestId);
+    }
+
+    if (action === 'runJudge0') {
+      return handleRunJudge0(payload);
     }
 
     if (action === 'cancelAnalysis') {

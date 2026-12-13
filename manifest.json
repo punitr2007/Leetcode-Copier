@@ -1,15 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "LeetCode Problem Copier",
-  "version": "1.21.3",
-  "description": "1-click LeetCode problem exporter with AI complexity analysis — works locally via LM Studio or any cloud API (OpenAI, Groq, etc.).",
+  "name": "LeetCode & Codeforces Copier",
+  "version": "1.22.0",
+  "description": "1-click problem exporter & AI complexity analyzer for LeetCode and Codeforces — plus a modern Codeforces dark theme. Works locally (LM Studio) or via Cloud API (Gemini, OpenAI, Groq). Zero telemetry.",
   "permissions": [
     "activeTab",
     "storage"
   ],
   "host_permissions": [
     "http://localhost:1234/*",
-    "http://127.0.0.1:1234/*"
+    "http://127.0.0.1:1234/*",
+    "https://ce.judge0.com/*",
+    "https://extra-ce.judge0.com/*"
   ],
   "background": {
     "scripts": ["background.js"]
@@ -37,6 +39,44 @@
       ],
       "css": [
         "content.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://codeforces.com/*",
+        "https://www.codeforces.com/*"
+      ],
+      "exclude_matches": [
+        "https://codeforces.com/api/*",
+        "https://www.codeforces.com/api/*"
+      ],
+      "css": [
+        "codeforces-theme.css"
+      ],
+      "js": [
+        "codeforces-theme.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://codeforces.com/problemset/problem/*",
+        "https://www.codeforces.com/problemset/problem/*",
+        "https://codeforces.com/contest/*/problem/*",
+        "https://www.codeforces.com/contest/*/problem/*",
+        "https://codeforces.com/gym/*/problem/*",
+        "https://www.codeforces.com/gym/*/problem/*",
+        "https://codeforces.com/group/*/contest/*/problem/*",
+        "https://www.codeforces.com/group/*/contest/*/problem/*"
+      ],
+      "js": [
+        "content.js",
+        "codeforces-ide.js"
+      ],
+      "css": [
+        "content.css",
+        "codeforces-ide.css"
       ],
       "run_at": "document_idle"
     }

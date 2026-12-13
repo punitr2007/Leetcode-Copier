@@ -1,12 +1,12 @@
-# LeetCode Problem Copier & AI Complexity Analyzer 📋⚡
+# LeetCode & Codeforces Copier & AI Complexity Analyzer 📋⚡
 
 <p align="center">
-  <img src="icons/icon128.png" alt="LeetCode Copier Logo" width="100" />
+  <img src="icons/icon128.png" alt="LeetCode & Codeforces Copier Logo" width="100" />
 </p>
 
 <p align="center">
-  <strong>The ultimate browser extension for competitive programmers and software engineers.</strong><br>
-  Copy formatted LeetCode problem descriptions, starter code, and instant <strong>Local AI Big-O Complexity Analysis</strong> (powered by LM Studio) directly to your clipboard in 1-click.
+  <strong>The ultimate browser extension for LeetCode and Codeforces programmers.</strong><br>
+  1-click problem &amp; code export, AI Time/Space Complexity Analysis (Local LM Studio or Cloud APIs), a modern Codeforces Dark Theme, and a LeetCode-style Split-Pane IDE for Codeforces — with <strong>zero telemetry</strong>.
 </p>
 
 <p align="center">
@@ -26,10 +26,10 @@ When solving LeetCode problems in your local IDE (VS Code, Neovim, JetBrains, et
 
 **LeetCode Problem Copier** automates this entirely and supercharges your workflow with **private, offline AI algorithmic analysis**:
 
-1. **📋 1-Click Code & Problem Copying**: Formats descriptions, constraints, examples, and HTML tables into clean ASCII diagrams commented according to your selected programming language (`#`, `//`, `;`, `--`, etc.).
-2. **⚡ Local LLM Complexity Engine**: Calculates accurate **Time & Space Complexity ($O(N)$)** using your local LLM (e.g. `Qwen2.5-Coder`, `DeepSeek-Coder`, `Llama 3.2`) running in **LM Studio** — **100% private, zero token costs, and 0 latency roundtrips**.
-3. **🧠 Step-by-Step Mathematical Derivation**: Breakdowns for sorting, nested loops, recursion stacks, and auxiliary data structures.
-4. **📜 Searchable Analysis History**: Keeps a persistent history of your previous analyses with 1-click re-copying and instant search filtering.
+1. **📋 1-Click Code & Problem Copying (LeetCode + Codeforces)**: Formats descriptions, constraints, time/memory limits, examples, and HTML tables into clean ASCII diagrams commented according to your selected programming language (`#`, `//`, `;`, `--`, etc.).
+2. **🖥️ LeetCode-Style Split IDE + Dark Theme for Codeforces**: Turns Codeforces problem pages into a full dark/light resizable split workspace with a built-in code editor, starter templates, sample test runner (Judge0 CE), direct submission, and a clean site-wide Codeforces Dark Theme (zero telemetry).
+3. **⚡ Local & Cloud AI Complexity Engine**: Calculates accurate **Time & Space Complexity ($O(N)$)** using **LM Studio** locally OR any OpenAI-compatible Cloud API (**Google Gemini**, **OpenAI**, **Groq**, **Together AI**).
+4. **🧠 Step-by-Step Mathematical Derivation & History**: Breakdowns for sorting, nested loops, recursion stacks, and searchable analysis history with 1-click re-copying.
 
 ---
 

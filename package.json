@@ -1,7 +1,7 @@
 {
   "name": "leetcode-copier",
-  "version": "1.21.3",
-  "description": "1-click export for LeetCode problems & starter code with local offline AI Time and Space Complexity analysis (LM Studio).",
+  "version": "1.22.0",
+  "description": "1-click export & AI complexity analyzer for LeetCode and Codeforces with modern Codeforces dark UI (Local LM Studio + Cloud APIs).",
   "scripts": {
     "lint": "web-ext lint",
     "lint:strict": "web-ext lint --warnings-as-errors=true",

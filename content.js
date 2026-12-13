@@ -25,8 +25,13 @@
   let complexityCard = null;
   let settingsModal = null;
   let historyModal = null;
+  let pasteModal = null;
   let currentAbortController = null;
   let timerInterval = null;
+
+  function isCodeforces() {
+    return /(^|\.)codeforces\.com$/i.test(window.location.hostname);
+  }
 
   // In-memory cache for complexity analysis
   const complexityCache = new Map();
@@ -95,6 +100,24 @@
     return svg;
   }
 
+  function createThemeIcon(isDark) {
+    const svg = svgEl('svg', { viewBox: '0 0 24 24', width: '15', height: '15', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    if (isDark) {
+      svg.appendChild(svgEl('circle', { cx: '12', cy: '12', r: '5' }));
+      svg.appendChild(svgEl('line', { x1: '12', y1: '1', x2: '12', y2: '3' }));
+      svg.appendChild(svgEl('line', { x1: '12', y1: '21', x2: '12', y2: '23' }));
+      svg.appendChild(svgEl('line', { x1: '4.22', y1: '4.22', x2: '5.64', y2: '5.64' }));
+      svg.appendChild(svgEl('line', { x1: '18.36', y1: '18.36', x2: '19.78', y2: '19.78' }));
+      svg.appendChild(svgEl('line', { x1: '1', y1: '12', x2: '3', y2: '12' }));
+      svg.appendChild(svgEl('line', { x1: '21', y1: '12', x2: '23', y2: '12' }));
+      svg.appendChild(svgEl('line', { x1: '4.22', y1: '19.78', x2: '5.64', y2: '18.36' }));
+      svg.appendChild(svgEl('line', { x1: '18.36', y1: '5.64', x2: '19.78', y2: '4.22' }));
+    } else {
+      svg.appendChild(svgEl('path', { d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' }));
+    }
+    return svg;
+  }
+
   // ── UI Creation ──────────────────────────────────────────────────────
   function createUI() {
     if (toolbar) return;
@@ -155,10 +178,41 @@
     settingsBtn.appendChild(createGearIcon());
     settingsBtn.addEventListener('click', openSettingsModal);
 
-    toolbar.appendChild(copyBtn);
-    toolbar.appendChild(complexityBtn);
-    toolbar.appendChild(historyBtn);
-    toolbar.appendChild(settingsBtn);
+    // 4. Optional Dark Mode Toggle (Codeforces only)
+    if (isCodeforces()) {
+      const themeBtn = document.createElement('button');
+      themeBtn.id = 'lc-copier-theme-btn';
+      themeBtn.className = 'lc-toolbar-btn lc-btn-icon-only';
+      const syncThemeBtn = () => {
+        const isDark = document.documentElement.getAttribute('data-cf-theme') === 'dark';
+        themeBtn.textContent = '';
+        themeBtn.appendChild(createThemeIcon(isDark));
+        themeBtn.title = isDark ? 'Switch Codeforces to Light Mode' : 'Switch Codeforces to Dark Mode';
+      };
+      syncThemeBtn();
+      themeBtn.addEventListener('click', async () => {
+        const isDark = document.documentElement.getAttribute('data-cf-theme') === 'dark';
+        const next = !isDark;
+        if (next) {
+          document.documentElement.setAttribute('data-cf-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-cf-theme');
+        }
+        await saveStorageConfig({ cfDarkMode: next });
+        syncThemeBtn();
+        showToast(next ? 'Dark mode enabled' : 'Light mode enabled', 'success');
+      });
+      toolbar.appendChild(copyBtn);
+      toolbar.appendChild(complexityBtn);
+      toolbar.appendChild(themeBtn);
+      toolbar.appendChild(historyBtn);
+      toolbar.appendChild(settingsBtn);
+    } else {
+      toolbar.appendChild(copyBtn);
+      toolbar.appendChild(complexityBtn);
+      toolbar.appendChild(historyBtn);
+      toolbar.appendChild(settingsBtn);
+    }
 
     document.body.appendChild(toolbar);
 
@@ -178,6 +232,7 @@
     if (complexityCard) { complexityCard.remove(); complexityCard = null; }
     if (settingsModal) { settingsModal.remove(); settingsModal = null; }
     if (historyModal) { historyModal.remove(); historyModal = null; }
+    if (pasteModal) { pasteModal.remove(); pasteModal = null; }
     if (toast) { toast.remove(); toast = null; }
   }
 
@@ -215,7 +270,112 @@
 
   // ── Extraction Helpers (v1.1.0 with Table Support) ───────────────────
 
+  function getCodeforcesTitle() {
+    const titleEl = document.querySelector('.problem-statement .header .title');
+    if (titleEl && titleEl.textContent.trim()) {
+      return titleEl.textContent.trim();
+    }
+    const titleMatch = document.title.match(/^(.+?)\s*[-–|]/);
+    if (titleMatch) return titleMatch[1].trim();
+    return '';
+  }
+
+  function getCodeforcesDescription() {
+    const ps = document.querySelector('.problem-statement');
+    if (!ps) return '';
+
+    const parts = [];
+    const header = ps.querySelector('.header');
+    if (header) {
+      const timeLimit = header.querySelector('.time-limit')?.textContent?.replace(/\s+/g, ' ').trim();
+      const memLimit = header.querySelector('.memory-limit')?.textContent?.replace(/\s+/g, ' ').trim();
+      const inputFile = header.querySelector('.input-file')?.textContent?.replace(/\s+/g, ' ').trim();
+      const outputFile = header.querySelector('.output-file')?.textContent?.replace(/\s+/g, ' ').trim();
+      const meta = [timeLimit, memLimit, inputFile, outputFile].filter(Boolean);
+      if (meta.length > 0) parts.push(meta.join(' | '));
+    }
+
+    // Main statement body (direct child divs without special classes)
+    const statementDivs = Array.from(ps.children).filter((el) => {
+      if (el.tagName !== 'DIV') return false;
+      const cls = el.className || '';
+      return !['header', 'input-specification', 'output-specification', 'sample-tests', 'note'].some((c) => cls.includes(c));
+    });
+    for (const d of statementDivs) {
+      const txt = cleanDescription(d);
+      if (txt) parts.push(txt);
+    }
+
+    const inputSpec = ps.querySelector('.input-specification');
+    if (inputSpec) {
+      const txt = cleanDescription(inputSpec);
+      if (txt) parts.push(txt);
+    }
+
+    const outputSpec = ps.querySelector('.output-specification');
+    if (outputSpec) {
+      const txt = cleanDescription(outputSpec);
+      if (txt) parts.push(txt);
+    }
+
+    const sampleTests = ps.querySelectorAll('.sample-test');
+    if (sampleTests.length > 0) {
+      let caseNum = 1;
+      sampleTests.forEach((st) => {
+        const inputs = st.querySelectorAll('.input pre');
+        const outputs = st.querySelectorAll('.output pre');
+        inputs.forEach((inp, idx) => {
+          const inText = (inp.innerText || inp.textContent || '').trim();
+          const outText = outputs[idx] ? (outputs[idx].innerText || outputs[idx].textContent || '').trim() : '';
+          parts.push(`Example ${caseNum}:\nInput:\n${inText}\nOutput:\n${outText}`);
+          caseNum++;
+        });
+      });
+    }
+
+    const noteDiv = ps.querySelector('.note');
+    if (noteDiv) {
+      const txt = cleanDescription(noteDiv);
+      if (txt) parts.push(txt);
+    }
+
+    return parts.join('\n\n').trim();
+  }
+
+  function getCodeforcesLanguage() {
+    if (window.__cfIdeEditor && window.__cfIdeEditor.isActive()) {
+      return window.__cfIdeEditor.getLanguage();
+    }
+    const sel = document.querySelector('select[name="programTypeId"]');
+    if (sel && sel.selectedOptions && sel.selectedOptions[0]) {
+      const label = sel.selectedOptions[0].textContent.toLowerCase();
+      if (label.includes('c++') || label.includes('g++')) return 'cpp';
+      if (label.includes('pypy') || label.includes('python')) return 'python3';
+      if (label.includes('java') && !label.includes('script')) return 'java';
+      if (label.includes('javascript') || label.includes('node')) return 'javascript';
+      if (label.includes('kotlin')) return 'kotlin';
+      if (label.includes('rust')) return 'rust';
+      if (label.includes('go')) return 'go';
+      if (label.includes('ruby')) return 'ruby';
+      if (label.includes('c#')) return 'csharp';
+      if (label.includes('c11') || label.includes('gcc')) return 'c';
+    }
+    return 'cpp';
+  }
+
+  function getCodeforcesCode() {
+    if (window.__cfIdeEditor && window.__cfIdeEditor.isActive()) {
+      return window.__cfIdeEditor.getCode();
+    }
+    const textarea = document.querySelector('#sourceCodeTextarea');
+    if (textarea && textarea.value && textarea.value.trim()) {
+      return textarea.value;
+    }
+    return '';
+  }
+
   function getTitle() {
+    if (isCodeforces()) return getCodeforcesTitle();
     const selectors = [
       'div.text-title-large a',
       'div[data-cy="question-title"]',
@@ -235,6 +395,7 @@
   }
 
   function getDescription() {
+    if (isCodeforces()) return getCodeforcesDescription();
     const selectors = [
       'div[data-track-load="description_content"]',
       'div.elfjS',
@@ -350,6 +511,7 @@
   }
 
   function getLanguage() {
+    if (isCodeforces()) return getCodeforcesLanguage();
     const langBtnSelectors = [
       'button[id*="lang"] .ant-select-selection-item',
       'div.flex.items-center button',
@@ -382,6 +544,7 @@
   }
 
   function getCode() {
+    if (isCodeforces()) return Promise.resolve(getCodeforcesCode());
     return new Promise((resolve) => {
       const msgId = 'lc-copier-' + Date.now();
 
@@ -852,7 +1015,10 @@ ${cleanCode}
     }
 
     if (complexityData) {
-      result.push(`${prefix} ── Complexity Analysis (LM Studio AI Estimate) ──`);
+      const label = complexityData.isCloud
+        ? `${complexityData.serviceName || 'Cloud AI'} Estimate`
+        : 'LM Studio AI Estimate';
+      result.push(`${prefix} ── Complexity Analysis (${label}) ──`);
       result.push(`${prefix} Time Complexity:  ${complexityData.timeComplexity}`);
       result.push(`${prefix} Space Complexity: ${complexityData.spaceComplexity}`);
       if (complexityData.summary) {
@@ -921,20 +1087,19 @@ ${cleanCode}
 
   // ── Main Copy Handler ───────────────────────────────────────────────
 
-  async function handleCopy() {
+  async function handleCopy(overrideCode = null, overrideLang = null) {
     const copyBtn = document.getElementById('lc-copier-copy-btn');
-    if (!copyBtn) return;
-    copyBtn.disabled = true;
+    if (copyBtn) copyBtn.disabled = true;
 
     try {
       const title = getTitle();
       const description = getDescription();
-      const language = getLanguage();
-      const code = await getCode();
+      const language = overrideLang || getLanguage();
+      const code = overrideCode !== null ? overrideCode : await getCode();
 
       if (!description && !code) {
         showToast('Could not extract problem data', 'error');
-        copyBtn.disabled = false;
+        if (copyBtn) copyBtn.disabled = false;
         return;
       }
 
@@ -949,19 +1114,20 @@ ${cleanCode}
       const success = await copyToClipboard(output);
 
       if (success) {
-        copyBtn.classList.add('lc-btn-success');
-        const iconEl = copyBtn.querySelector('.lc-btn-icon');
-        iconEl.textContent = '';
-        iconEl.appendChild(createCheckIcon());
+        if (copyBtn) {
+          copyBtn.classList.add('lc-btn-success');
+          const iconEl = copyBtn.querySelector('.lc-btn-icon');
+          iconEl.textContent = '';
+          iconEl.appendChild(createCheckIcon());
+          setTimeout(() => {
+            copyBtn.classList.remove('lc-btn-success');
+            iconEl.textContent = '';
+            iconEl.appendChild(createCopyIcon());
+          }, 2000);
+        }
 
         const displayLang = language.charAt(0).toUpperCase() + language.slice(1);
         showToast('Copied to clipboard!', 'success', displayLang);
-
-        setTimeout(() => {
-          copyBtn.classList.remove('lc-btn-success');
-          iconEl.textContent = '';
-          iconEl.appendChild(createCopyIcon());
-        }, 2000);
       } else {
         showToast('Failed to copy — check permissions', 'error');
       }
@@ -970,7 +1136,7 @@ ${cleanCode}
       showToast('Error: ' + err.message, 'error');
     }
 
-    copyBtn.disabled = false;
+    if (copyBtn) copyBtn.disabled = false;
   }
 
   // ── Complexity Feature Handlers & UI ────────────────────────────────
@@ -990,13 +1156,120 @@ ${cleanCode}
     }
   }
 
-  async function handleComplexityClick(forceRefresh = false) {
+  function openCodePasteModal(defaultLang, onSubmit) {
+    if (pasteModal) {
+      pasteModal.remove();
+      pasteModal = null;
+    }
+
+    pasteModal = document.createElement('div');
+    pasteModal.id = 'lc-paste-modal';
+    pasteModal.className = 'lc-modal-backdrop';
+
+    const modalBox = document.createElement('div');
+    modalBox.className = 'lc-modal-box';
+
+    const header = document.createElement('div');
+    header.className = 'lc-card-header';
+    const titleEl = document.createElement('div');
+    titleEl.className = 'lc-card-title';
+    titleEl.textContent = '⚡ Paste Solution Code to Analyze';
+    header.appendChild(titleEl);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'lc-close-btn';
+    closeBtn.appendChild(createCloseIcon());
+    closeBtn.addEventListener('click', () => {
+      pasteModal.remove();
+      pasteModal = null;
+    });
+    header.appendChild(closeBtn);
+
+    const body = document.createElement('div');
+    body.className = 'lc-modal-body';
+
+    const fgLang = document.createElement('div');
+    fgLang.className = 'lc-form-group';
+    const lblLang = document.createElement('label');
+    lblLang.htmlFor = 'lc-paste-lang';
+    lblLang.textContent = 'Language';
+    const selLang = document.createElement('select');
+    selLang.id = 'lc-paste-lang';
+    selLang.className = 'lc-input';
+    ['cpp', 'python3', 'java', 'javascript', 'kotlin', 'rust', 'go', 'c', 'csharp', 'ruby'].forEach((lang) => {
+      const opt = document.createElement('option');
+      opt.value = lang;
+      opt.textContent = lang === 'cpp' ? 'C++' : lang === 'python3' ? 'Python 3' : lang.charAt(0).toUpperCase() + lang.slice(1);
+      if (lang === defaultLang) opt.selected = true;
+      selLang.appendChild(opt);
+    });
+    fgLang.appendChild(lblLang);
+    fgLang.appendChild(selLang);
+    body.appendChild(fgLang);
+
+    const fgCode = document.createElement('div');
+    fgCode.className = 'lc-form-group';
+    const lblCode = document.createElement('label');
+    lblCode.htmlFor = 'lc-paste-code';
+    lblCode.textContent = 'Solution Code';
+    const textarea = document.createElement('textarea');
+    textarea.id = 'lc-paste-code';
+    textarea.className = 'lc-paste-textarea';
+    textarea.placeholder = 'Paste your solution code here to run AI Time & Space complexity analysis...';
+    fgCode.appendChild(lblCode);
+    fgCode.appendChild(textarea);
+    body.appendChild(fgCode);
+
+    const footer = document.createElement('div');
+    footer.className = 'lc-card-footer lc-footer-split';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'lc-btn-secondary lc-btn-sm';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.addEventListener('click', () => {
+      pasteModal.remove();
+      pasteModal = null;
+    });
+
+    const analyzeBtn = document.createElement('button');
+    analyzeBtn.className = 'lc-btn-primary lc-btn-sm';
+    analyzeBtn.textContent = 'Analyze Complexity';
+    analyzeBtn.addEventListener('click', () => {
+      const pasted = textarea.value;
+      const chosenLang = selLang.value;
+      if (!pasted || !pasted.trim()) {
+        showToast('Please paste your code first', 'error');
+        return;
+      }
+      pasteModal.remove();
+      pasteModal = null;
+      onSubmit(pasted, chosenLang);
+    });
+
+    footer.appendChild(cancelBtn);
+    footer.appendChild(analyzeBtn);
+
+    modalBox.appendChild(header);
+    modalBox.appendChild(body);
+    modalBox.appendChild(footer);
+    pasteModal.appendChild(modalBox);
+    document.body.appendChild(pasteModal);
+    textarea.focus();
+  }
+
+  async function handleComplexityClick(forceRefresh = false, overrideCode = null, overrideLang = null) {
     const title = getTitle();
     const description = getDescription();
-    const language = getLanguage();
-    const code = await getCode();
+    const language = overrideLang || getLanguage();
+    const code = overrideCode !== null ? overrideCode : await getCode();
 
     if (!code || !code.trim()) {
+      if (isCodeforces()) {
+        openCodePasteModal(language, (pastedCode, chosenLang) => {
+          handleComplexityClick(forceRefresh, pastedCode, chosenLang);
+        });
+        return;
+      }
       showToast('No solution code found in editor to analyze', 'error');
       return;
     }
@@ -1987,7 +2260,16 @@ ${cleanCode}
   // ── SPA Navigation Detection ────────────────────────────────────────
 
   function isProblemPage() {
-    return /^\/problems\/[^/]+/.test(window.location.pathname);
+    const p = window.location.pathname;
+    if (isCodeforces()) {
+      return (
+        /^\/problemset\/problem\/\d+\/[^/]+/.test(p) ||
+        /^\/contest\/\d+\/problem\/[^/]+/.test(p) ||
+        /^\/gym\/\d+\/problem\/[^/]+/.test(p) ||
+        /^\/group\/[^/]+\/contest\/\d+\/problem\/[^/]+/.test(p)
+      );
+    }
+    return /^\/problems\/[^/]+/.test(p);
   }
 
   function checkPage() {
@@ -1996,7 +2278,7 @@ ${cleanCode}
     lastUrl = currentUrl;
 
     if (isProblemPage()) {
-      setTimeout(createUI, 800);
+      setTimeout(createUI, isCodeforces() ? 200 : 800);
     } else {
       removeUI();
     }
@@ -2015,6 +2297,22 @@ ${cleanCode}
   };
 
   window.addEventListener('popstate', () => setTimeout(checkPage, 100));
+
+  // Bridge events from Codeforces Split IDE top bar
+  window.addEventListener('lc-copier:trigger-copy', (e) => {
+    const d = e?.detail || {};
+    handleCopy(typeof d.code === 'string' ? d.code : null, d.language || null);
+  });
+  window.addEventListener('lc-copier:trigger-complexity', (e) => {
+    const d = e?.detail || {};
+    handleComplexityClick(false, typeof d.code === 'string' ? d.code : null, d.language || null);
+  });
+  window.addEventListener('lc-copier:trigger-history', () => openHistoryModal());
+  window.addEventListener('lc-copier:trigger-settings', () => openSettingsModal());
+  window.addEventListener('lc-copier:toast', (e) => {
+    const d = e?.detail || {};
+    if (d.message) showToast(d.message, d.type || 'success');
+  });
 
   // ── Initialize ──────────────────────────────────────────────────────
   checkPage();

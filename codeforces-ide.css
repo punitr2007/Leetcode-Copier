@@ -1,0 +1,751 @@
+/* ── LeetCode-Style Split-Pane IDE for Codeforces ───────────────────────── */
+
+html[data-cf-ide="active"],
+html[data-cf-ide="active"] body {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  height: 100vh !important;
+  width: 100vw !important;
+  background: #0a0a0a !important;
+  color: #eff1f6 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+}
+
+html[data-cf-ide="active"][data-cf-ide-light="true"],
+html[data-cf-ide="active"][data-cf-ide-light="true"] body {
+  background: #f0f2f5 !important;
+  color: #1a1d21 !important;
+}
+
+/* Hide classic Codeforces container while keeping DOM alive for submit/restore */
+html[data-cf-ide="active"] #cf-classic-host {
+  display: none !important;
+}
+
+/* Hide floating bottom-right pill when Split IDE topbar already hosts those actions */
+html[data-cf-ide="active"] #lc-copier-toolbar,
+html[data-cf-ide="active"] #cf-theme-fab {
+  display: none !important;
+}
+
+/* ── Root Workspace Shell ───────────────────────────────────────────────── */
+#cf-ide-root {
+  --ide-bg-shell: #0a0a0a;
+  --ide-bg-panel: #1a1a1a;
+  --ide-bg-panel-alt: #222222;
+  --ide-bg-elevated: #282828;
+  --ide-bg-hover: #323232;
+  --ide-bg-code: #141414;
+  --ide-border: rgba(255, 255, 255, 0.08);
+  --ide-border-strong: rgba(255, 255, 255, 0.16);
+  --ide-text: #eff1f6;
+  --ide-text-sec: #a3a8b3;
+  --ide-text-muted: #6c727f;
+  --ide-amber: #ffa116;
+  --ide-amber-hover: #ffb84d;
+  --ide-green: #2cbb5d;
+  --ide-red: #ef4743;
+  --ide-blue: #38bdf8;
+
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: flex;
+  flex-direction: column;
+  background: var(--ide-bg-shell);
+  color: var(--ide-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+#cf-ide-root[data-light="true"] {
+  --ide-bg-shell: #f0f2f5;
+  --ide-bg-panel: #ffffff;
+  --ide-bg-panel-alt: #f7f8fa;
+  --ide-bg-elevated: #eceff4;
+  --ide-bg-hover: #e2e6ee;
+  --ide-bg-code: #fafafa;
+  --ide-border: rgba(15, 23, 42, 0.1);
+  --ide-border-strong: rgba(15, 23, 42, 0.2);
+  --ide-text: #111827;
+  --ide-text-sec: #4b5563;
+  --ide-text-muted: #6b7280;
+}
+
+#cf-ide-root *,
+#cf-ide-root *::before,
+#cf-ide-root *::after {
+  box-sizing: border-box;
+}
+
+/* ── Top Navigation Bar (48px) ──────────────────────────────────────────── */
+.cf-ide-topbar {
+  height: 48px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: var(--ide-bg-shell);
+  border-bottom: 1px solid var(--ide-border);
+  gap: 12px;
+  user-select: none;
+}
+
+.cf-ide-top-left,
+.cf-ide-top-center,
+.cf-ide-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cf-ide-top-left {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.cf-ide-top-center {
+  flex: 0 0 auto;
+}
+
+.cf-ide-top-right {
+  flex: 1 1 0;
+  justify-content: flex-end;
+}
+
+.cf-ide-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #ffa116 0%, #f59e0b 100%);
+  color: #111827;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: -0.03em;
+  text-decoration: none !important;
+  flex-shrink: 0;
+}
+
+.cf-ide-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ide-text-sec) !important;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none !important;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cf-ide-back-btn:hover {
+  background: var(--ide-bg-elevated);
+  color: var(--ide-text) !important;
+}
+
+.cf-ide-top-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ide-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Action Buttons (LeetCode style segmented controls) */
+.cf-ide-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1px solid var(--ide-border);
+  background: var(--ide-bg-elevated);
+  color: var(--ide-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.cf-ide-btn:hover:not(:disabled) {
+  background: var(--ide-bg-hover);
+  border-color: var(--ide-border-strong);
+}
+
+.cf-ide-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cf-ide-btn-run {
+  color: var(--ide-text);
+}
+
+.cf-ide-btn-submit {
+  background: var(--ide-green);
+  border-color: var(--ide-green);
+  color: #052e16;
+}
+
+.cf-ide-btn-submit:hover:not(:disabled) {
+  background: #34d399;
+  border-color: #34d399;
+}
+
+.cf-ide-btn-amber {
+  background: var(--ide-amber);
+  border-color: var(--ide-amber);
+  color: #111827;
+}
+
+.cf-ide-btn-amber:hover:not(:disabled) {
+  background: var(--ide-amber-hover);
+  border-color: var(--ide-amber-hover);
+}
+
+.cf-ide-btn-icon {
+  width: 32px;
+  padding: 0;
+  color: var(--ide-text-sec);
+  background: transparent;
+  border-color: transparent;
+}
+
+.cf-ide-btn-icon:hover {
+  background: var(--ide-bg-elevated);
+  color: var(--ide-text);
+}
+
+.cf-ide-btn-sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+/* ── Split Workspace Container ──────────────────────────────────────────── */
+.cf-ide-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 6px 8px 8px;
+  gap: 0;
+  overflow: hidden;
+}
+
+.cf-ide-pane {
+  background: var(--ide-bg-panel);
+  border: 1px solid var(--ide-border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cf-ide-left-pane {
+  width: 46%;
+}
+
+.cf-ide-right-col {
+  flex: 1;
+  min-width: 320px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cf-ide-editor-pane {
+  height: 64%;
+  min-height: 180px;
+}
+
+.cf-ide-tests-pane {
+  flex: 1;
+  min-height: 140px;
+}
+
+/* Resizable Splitters */
+.cf-ide-v-splitter {
+  width: 8px;
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cf-ide-v-splitter::after {
+  content: "";
+  width: 2px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--ide-border-strong);
+  transition: background 0.15s ease, height 0.15s ease;
+}
+
+.cf-ide-v-splitter:hover::after,
+.cf-ide-v-splitter.dragging::after {
+  background: var(--ide-amber);
+  height: 64px;
+}
+
+.cf-ide-h-splitter {
+  height: 8px;
+  cursor: row-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cf-ide-h-splitter::after {
+  content: "";
+  height: 2px;
+  width: 36px;
+  border-radius: 2px;
+  background: var(--ide-border-strong);
+  transition: background 0.15s ease, width 0.15s ease;
+}
+
+.cf-ide-h-splitter:hover::after,
+.cf-ide-h-splitter.dragging::after {
+  background: var(--ide-amber);
+  width: 64px;
+}
+
+/* ── Panel Tab Headers ──────────────────────────────────────────────────── */
+.cf-ide-tabbar {
+  height: 38px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: var(--ide-bg-panel-alt);
+  border-bottom: 1px solid var(--ide-border);
+  gap: 8px;
+}
+
+.cf-ide-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.cf-ide-tab {
+  position: relative;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: transparent;
+  border: none;
+  color: var(--ide-text-sec);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.cf-ide-tab:hover {
+  color: var(--ide-text);
+}
+
+.cf-ide-tab.active {
+  color: var(--ide-text);
+}
+
+.cf-ide-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: var(--ide-amber);
+  border-radius: 2px 2px 0 0;
+}
+
+/* ── Left Pane: Problem Body ────────────────────────────────────────────── */
+.cf-ide-problem-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 24px 32px;
+}
+
+.cf-ide-problem-title {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ide-text);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.cf-ide-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.cf-ide-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--ide-bg-elevated);
+  border: 1px solid var(--ide-border);
+  color: var(--ide-text-sec);
+}
+
+.cf-ide-pill-accent {
+  color: var(--ide-amber);
+  background: rgba(255, 161, 22, 0.1);
+  border-color: rgba(255, 161, 22, 0.25);
+}
+
+.cf-ide-pill-green {
+  color: var(--ide-green);
+  background: rgba(44, 187, 93, 0.12);
+  border-color: rgba(44, 187, 93, 0.25);
+}
+
+.cf-ide-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.cf-ide-tag-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--ide-blue);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+/* Clean Typography inside cloned/moved .problem-statement */
+.cf-ide-statement .problem-statement {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: var(--ide-text) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+  font-size: 14.5px !important;
+  line-height: 1.7 !important;
+}
+
+.cf-ide-statement .problem-statement .header {
+  display: none !important;
+}
+
+.cf-ide-statement .problem-statement .section-title {
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  color: var(--ide-text) !important;
+  margin: 20px 0 8px !important;
+  padding-bottom: 5px !important;
+  border-bottom: 1px solid var(--ide-border) !important;
+}
+
+.cf-ide-statement .problem-statement p {
+  margin: 0 0 11px !important;
+}
+
+.cf-ide-statement .problem-statement ul,
+.cf-ide-statement .problem-statement ol {
+  margin: 8px 0 12px 20px !important;
+}
+
+.cf-ide-statement .problem-statement li {
+  margin-bottom: 6px !important;
+}
+
+.cf-ide-statement .problem-statement .tex-font-style-tt,
+.cf-ide-statement .problem-statement code {
+  background: var(--ide-bg-elevated) !important;
+  border: 1px solid var(--ide-border) !important;
+  border-radius: 4px !important;
+  padding: 1px 5px !important;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace !important;
+  font-size: 0.9em !important;
+  color: var(--ide-text) !important;
+}
+
+.cf-ide-statement .problem-statement .sample-tests {
+  margin-top: 16px !important;
+}
+
+.cf-ide-statement .problem-statement .sample-test {
+  background: var(--ide-bg-code) !important;
+  border: 1px solid var(--ide-border) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  margin: 10px 0 !important;
+}
+
+.cf-ide-statement .problem-statement .sample-test .title {
+  background: var(--ide-bg-elevated) !important;
+  color: var(--ide-text-sec) !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid var(--ide-border) !important;
+}
+
+.cf-ide-statement .problem-statement .sample-test pre {
+  background: var(--ide-bg-code) !important;
+  color: var(--ide-text) !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+#cf-ide-root:not([data-light="true"]) .cf-ide-statement .MathJax,
+#cf-ide-root:not([data-light="true"]) .cf-ide-statement .mjx-chtml {
+  color: #f3f4f6 !important;
+}
+
+#cf-ide-root:not([data-light="true"]) .cf-ide-statement .tex-formula {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+/* ── Right Pane: Code Editor ────────────────────────────────────────────── */
+.cf-ide-editor-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cf-ide-select {
+  height: 26px;
+  padding: 0 8px !important;
+  border-radius: 6px !important;
+  background: var(--ide-bg-elevated) !important;
+  color: var(--ide-text) !important;
+  border: 1px solid var(--ide-border-strong) !important;
+  font-size: 12px !important;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.cf-ide-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  background: var(--ide-bg-code);
+  overflow: hidden;
+}
+
+.cf-ide-gutter {
+  width: 48px;
+  padding: 12px 8px 12px 4px;
+  background: var(--ide-bg-code);
+  border-right: 1px solid var(--ide-border);
+  color: var(--ide-text-muted);
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.cf-ide-textarea {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  resize: none !important;
+  background: var(--ide-bg-code) !important;
+  color: var(--ide-text) !important;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace !important;
+  font-size: 14px;
+  line-height: 1.6 !important;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  box-shadow: none !important;
+}
+
+.cf-ide-statusbar {
+  height: 26px;
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: var(--ide-bg-panel-alt);
+  border-top: 1px solid var(--ide-border);
+  font-size: 11.5px;
+  color: var(--ide-text-muted);
+}
+
+/* ── Bottom Right: Sample Tests & Test Result ───────────────────────────── */
+.cf-ide-tests-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cf-ide-case-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cf-ide-case-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--ide-border);
+  background: var(--ide-bg-elevated);
+  color: var(--ide-text-sec);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cf-ide-case-pill.active {
+  background: var(--ide-bg-hover);
+  color: var(--ide-text);
+  border-color: var(--ide-border-strong);
+}
+
+.cf-ide-case-pill.passed::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ide-green);
+}
+
+.cf-ide-case-pill.failed::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ide-red);
+}
+
+.cf-ide-io-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ide-text-muted);
+  margin-bottom: 4px;
+}
+
+.cf-ide-io-box {
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 10px !important;
+  border-radius: 7px !important;
+  background: var(--ide-bg-code) !important;
+  color: var(--ide-text) !important;
+  border: 1px solid var(--ide-border) !important;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+
+.cf-ide-io-pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--ide-bg-code);
+  border: 1px solid var(--ide-border);
+  color: var(--ide-text);
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cf-ide-verdict-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cf-ide-verdict-ok {
+  background: rgba(44, 187, 93, 0.14);
+  color: var(--ide-green);
+  border: 1px solid rgba(44, 187, 93, 0.3);
+}
+
+.cf-ide-verdict-err {
+  background: rgba(239, 71, 67, 0.14);
+  color: var(--ide-red);
+  border: 1px solid rgba(239, 71, 67, 0.3);
+}
+
+.cf-ide-submissions-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cf-ide-sub-card {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--ide-bg-elevated);
+  border: 1px solid var(--ide-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
